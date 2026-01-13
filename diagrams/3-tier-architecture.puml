@@ -1,0 +1,47 @@
+@startuml 3-Tier Architecture - Velora Music API
+
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 10
+skinparam dpi 150
+
+skinparam rectangle {
+    BorderColor black
+    BackgroundColor white
+    FontColor black
+}
+
+skinparam package {
+    BorderColor black
+    BackgroundColor #F5F5F5
+    FontColor black
+    FontStyle bold
+}
+
+title 3-Tier Architecture - Velora Music API
+
+' ============================================
+' HORIZONTAL LAYOUT
+' ============================================
+
+package "Tier 1:\nPresentation" {
+    rectangle "React.js\nFront-End\n\nPort: 3000" as tier1
+}
+
+package "Tier 2:\nApplication" {
+    rectangle "Express.js\nServer\n\nPort: 5000" as tier2
+}
+
+package "Tier 3:\nData" {
+    rectangle "MySQL\nDatabase\n\nPort: 3306" as tier3
+}
+
+' ============================================
+' HORIZONTAL CONNECTIONS
+' ============================================
+
+tier1 -right-> tier2 : HTTP/HTTPS\nREST API
+tier2 -right-> tier3 : SQL Queries
+
+@enduml

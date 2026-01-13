@@ -1,0 +1,96 @@
+@startuml General Architecture Diagram - Velora Music API
+
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+
+skinparam rectangle {
+    BorderColor black
+    BackgroundColor white
+    FontColor black
+}
+
+skinparam package {
+    BorderColor black
+    BackgroundColor #F5F5F5
+    FontColor black
+    FontStyle bold
+}
+
+title General Architecture Diagram\nVelora Music API System
+
+' ============================================
+' CLIENT TIER (PRESENTATION)
+' ============================================
+
+package "Presentation Tier" {
+    rectangle "React.js Front-End" as frontend {
+        rectangle "User Interface" as ui
+        rectangle "React Router" as router
+        rectangle "Axios Client" as axios
+    }
+}
+
+' ============================================
+' APPLICATION TIER (BUSINESS LOGIC)
+' ============================================
+
+package "Application Tier" {
+    rectangle "Express.js Server" as backend {
+        rectangle "Authentication\nMiddleware" as auth_mw
+        rectangle "API Key\nMiddleware" as key_mw
+        rectangle "Controllers" as controllers
+        rectangle "Business Logic" as logic
+    }
+}
+
+' ============================================
+' DATA TIER (PERSISTENCE)
+' ============================================
+
+package "Data Tier" {
+    rectangle "MySQL Database" as db {
+        rectangle "Users Table" as users
+        rectangle "API Keys Table" as apikeys
+        rectangle "Songs Table" as songs
+    }
+    rectangle "Sequelize ORM" as orm
+}
+
+' ============================================
+' CONNECTIONS
+' ============================================
+
+frontend -down-> backend : "HTTP/HTTPS\nREST API\nJSON"
+backend -down-> orm : "SQL Queries"
+orm -down-> db : "CRUD Operations"
+
+ui -down-> router
+router -down-> axios
+
+auth_mw -down-> controllers
+key_mw -down-> controllers
+controllers -down-> logic
+
+users -right-> apikeys : "1:N"
+
+note right of frontend
+  **Technology:**
+  React.js v18
+  Port: 3000
+end note
+
+note right of backend
+  **Technology:**
+  Node.js + Express.js
+  Port: 5000
+end note
+
+note right of db
+  **Technology:**
+  MySQL Database
+  Port: 3306
+end note
+
+@enduml

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Velora API Test Client</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Velora API Tester</h1>
+            <p>Test your API Key connectivity</p>
+        </header>
+
+        <div class="card">
+            <div class="form-group">
+                <label for="apiKey">API Key</label>
+                <input type="text" id="apiKey" placeholder="Enter your API key here">
+            </div>
+            <button onclick="testConnection()">Test Connection & Fetch All Songs</button>
+            <div id="status" class="status"></div>
+        </div>
+
+        <div id="results"></div>
+    </div>
+
+    <script>
+        async function testConnection() {
+            const apiKey = document.getElementById('apiKey').value;
+            const statusEl = document.getElementById('status');
+            const resultsEl = document.getElementById('results');
+
+            if (!apiKey) {
+                statusEl.textContent = "Please enter an API Key";
+                statusEl.className = "status error";
+                return;
+            }
+
+            statusEl.textContent = "Connecting...";
+            statusEl.className = "status";
+            resultsEl.innerHTML = '';
+
+            try {
+                const response = await fetch('http://localhost:5000/api/songs', {
+                    headers: {
+                        'x-api-key': apiKey
+                    }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    statusEl.textContent = `Success! Status: ${response.status}. Found ${data.length} songs.`;
+                    statusEl.className = "status success";
+
+                    // Create table
+                    const table = document.createElement('table');
+                    table.className = 'songs-table';
+                    table.innerHTML = `
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Title</th>
+                                <th>Artist</th>
+                                <th>Category</th>
+                                <th>Album</th>
+                                <th>Release Date</th>
+                                <th>Popularity</th>
+                                <th>Duration</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody"></tbody>
+                    `;
+
+                    resultsEl.appendChild(table);
+                    const tbody = document.getElementById('tableBody');
+
+                    // Add all songs to table
+                    data.forEach((song, index) => {
+                        const row = document.createElement('tr');
+                        const duration = formatDuration(song.track_duration_ms);
+
+                        row.innerHTML = `
+                            <td>${index + 1}</td>
+                            <td><strong>${song.name || 'N/A'}</strong></td>
+                            <td>${song.artist || 'N/A'}</td>
+                            <td><span class="tag">${song.category || 'N/A'}</span></td>
+                            <td>${song.album_name || 'N/A'}</td>
+                            <td>${song.album_release_date || 'N/A'}</td>
+                            <td>${song.track_popularity || 0}/100</td>
+                            <td>${duration}</td>
+                        `;
+                        tbody.appendChild(row);
+                    });
+                } else {
+                    statusEl.textContent = `Error: ${data.message || response.statusText}`;
+                    statusEl.className = "status error";
+                }
+
+            } catch (err) {
+                statusEl.textContent = `Network Error: ${err.message}`;
+                statusEl.className = "status error";
+            }
+        }
+
+        function formatDuration(ms) {
+            if (!ms) return 'N/A';
+            const minutes = Math.floor(ms / 60000);
+            const seconds = ((ms % 60000) / 1000).toFixed(0);
+            return minutes + ":" + (seconds < 10 ? '0' : '') + seconds;
+        }
+    </script>
+</body>
+
+</html>
